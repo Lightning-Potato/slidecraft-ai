@@ -2,12 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>slidecraft-ai</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SlideCraft AI</title>
+    <link rel="stylesheet" href="./style.css" />
     <script src="./app.js" type="module"></script>
   </head>
   <body>
-    <h1>slidecraft-ai</h1>
-    <button id="primary-btn">Run</button>
-    <pre id="status">…</pre>
+    <main class="app">
+      <header class="app__header">
+        <h1>SlideCraft AI</h1>
+        <p class="app__subtitle">Turn a topic into a presentation outline with Anna.</p>
+      </header>
+
+      <form id="outline-form" class="panel" novalidate>
+        <label class="field">
+          <span class="field__label">Presentation topic</span>
+          <input id="topic" type="text" placeholder="e.g. Quarterly product review" />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Target audience</span>
+          <input id="audience" type="text" placeholder="e.g. executive leadership team" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">Slide count</span>
+            <select id="slide-count">
+              <option value="5">5</option>
+              <option value="8" selected>8</option>
+              <option value="10">10</option>
+              <option value="15">15</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Language</span>
+            <select id="language">
+              <option value="English" selected>English</option>
+              <option value="Chinese">Chinese</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="generate-btn" type="submit" class="btn">Generate Outline</button>
+      </form>
+
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+      <section id="outline" class="outline" hidden></section>
+    </main>
   </body>
 </html>
