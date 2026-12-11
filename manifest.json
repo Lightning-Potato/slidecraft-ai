@@ -2,7 +2,7 @@
   "schema": 4,
   "required_executas": [
     {
-      "tool_id": "required:bundled:slidecraft"
+      "tool_id": "bundled:slidecraft"
     }
   ],
   "tags": ["slidecraft-ai"],
