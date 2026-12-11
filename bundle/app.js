@@ -6,6 +6,9 @@
 import { AnnaAppRuntime } from "/static/anna-apps/_sdk/latest/index.js";
 import { createStreamState, reduceFrame, parseOutline } from "./outline.js";
 
+// Executa plugin that builds the .pptx deck (see executas/slidecraft-ai/).
+const TOOL_ID = "tool-dev-slidecraft-ai";
+
 // The model is asked to reply with a single JSON object and nothing else.
 const SYSTEM_PROMPT = [
   "You are an expert presentation designer.",
@@ -40,6 +43,7 @@ async function main() {
   }
 
   form.addEventListener("submit", onGenerate);
+  $("export-btn").addEventListener("click", onExport);
 }
 
 function applyTheme(theme) {
@@ -93,6 +97,7 @@ async function onGenerate(event) {
     }
     outline = data;
     renderOutline(outline);
+    $("export").hidden = false;
     setStatus(`Generated ${outline.slides.length} slides.`, "success");
   } catch (err) {
     console.error("[slidecraft] generation failed:", err);
@@ -147,6 +152,86 @@ async function generateOutline({ topic, audience, slideCount, language }) {
   }
 
   return { text: state.text, truncated: state.truncated };
+}
+
+// Collects the (possibly edited) outline into a clean, serializable shape.
+// Empty key points are dropped to match the Executa validator.
+function collectOutline() {
+  return {
+    presentation_title: outline.presentation_title,
+    target_audience: outline.target_audience,
+    slides: outline.slides.map((slide) => ({
+      title: slide.title,
+      key_points: slide.key_points.filter((point) => String(point).trim()),
+      speaker_notes: slide.speaker_notes,
+    })),
+  };
+}
+
+// Calls an Executa tool and normalizes the result. The local dispatcher may
+// return the raw `{success, data}` envelope, while the production host may
+// already unwrap it to `data` — handle both.
+async function invokeTool(toolId, method, args) {
+  const out = await anna.tools.invoke({ tool_id: toolId, method, args });
+  if (out && typeof out === "object" && "success" in out) {
+    if (out.success === false) {
+      throw new Error(out.error || "The tool call failed.");
+    }
+    return out.data;
+  }
+  return out;
+}
+
+// Decodes the base64 payload returned by the Executa and triggers a download.
+function downloadBase64(base64, mimeType, filename) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const blob = new Blob([bytes], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+async function onExport() {
+  if (!outline) {
+    setStatus("Generate an outline first.", "error");
+    return;
+  }
+
+  const template = $("template").value;
+  const language = $("language").value;
+  const exportBtn = $("export-btn");
+  exportBtn.disabled = true;
+  setStatus("Generating PowerPoint…", "loading");
+
+  try {
+    const data = await invokeTool(TOOL_ID, "build_deck", {
+      outline: collectOutline(),
+      template,
+      language,
+    });
+    if (!data || !data.content_base64) {
+      throw new Error("The PowerPoint export returned no file.");
+    }
+    downloadBase64(data.content_base64, data.mime_type, data.filename || "slidecraft-ai.pptx");
+    setStatus(
+      `Downloaded ${data.filename || "presentation.pptx"} (${data.slide_count} slides).`,
+      "success"
+    );
+  } catch (err) {
+    console.error("[slidecraft] export failed:", err);
+    setStatus(err.message || "PowerPoint export failed. Please try again.", "error");
+  } finally {
+    exportBtn.disabled = false;
+  }
 }
 
 // Renders the outline as editable controls bound back to the `outline` object.

@@ -137,6 +137,16 @@ textarea:focus {
   cursor: not-allowed;
 }
 
+.btn--secondary {
+  background: var(--panel);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.btn--secondary:hover {
+  background: var(--bg);
+}
+
 .status {
   margin-top: 12px;
   padding: 10px 12px;
@@ -300,6 +310,10 @@ textarea:focus {
 .slide__notes {
   resize: vertical;
   min-height: 48px;
+}
+
+.export {
+  margin-top: 16px;
 }
 
 @media (max-width: 480px) {

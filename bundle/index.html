@@ -51,6 +51,21 @@
       <div id="status" class="status" role="status" aria-live="polite" hidden></div>
 
       <section id="outline" class="outline" hidden></section>
+
+      <section id="export" class="export panel" hidden>
+        <label class="field">
+          <span class="field__label">Template</span>
+          <select id="template">
+            <option value="business_minimal" selected>Business Minimal</option>
+            <option value="technology">Technology</option>
+            <option value="academic">Academic</option>
+          </select>
+        </label>
+
+        <button id="export-btn" type="button" class="btn btn--secondary">
+          Generate PowerPoint
+        </button>
+      </section>
     </main>
   </body>
 </html>
