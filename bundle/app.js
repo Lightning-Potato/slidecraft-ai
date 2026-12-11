@@ -7,7 +7,12 @@ import { AnnaAppRuntime } from "/static/anna-apps/_sdk/latest/index.js";
 import { createStreamState, reduceFrame, parseOutline } from "./outline.js";
 
 // Executa plugin that builds the .pptx deck (see executas/slidecraft-ai/).
-const TOOL_ID = "tool-dev-slidecraft-ai";
+// In production the host injects bundle/anna-tool-ids.js (written by
+// `anna-app apps publish`), mapping bundled_executas handles → minted
+// tool_ids. Fall back to the local dev placeholder for the dev harness.
+const TOOL_ID =
+  (window.__ANNA_TOOL_IDS__ && window.__ANNA_TOOL_IDS__["slidecraft"]) ||
+  "tool-dev-slidecraft-ai";
 
 // The model is asked to reply with a single JSON object and nothing else.
 const SYSTEM_PROMPT = [

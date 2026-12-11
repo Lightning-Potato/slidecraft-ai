@@ -1,0 +1,14 @@
+{
+  "slug": "slidecraft-deck-builder",
+  "name": "SlideCraft Deck Builder",
+  "version": "0.1.0",
+  "executa_type": "tool",
+  "description": "Builds editable PowerPoint (.pptx) decks from a structured outline. Deterministic layout selection — no external AI calls.",
+  "tool_id": "tool-dev-slidecraft-ai",
+  "type": "python",
+  "distribution": {
+    "type": "uv",
+    "package_name": "slidecraft-deck-builder",
+    "executable_name": "slidecraft-deck-builder"
+  }
+}

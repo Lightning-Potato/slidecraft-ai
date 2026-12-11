@@ -38,3 +38,6 @@ Thumbs.db
 .coverage
 htmlcov/
 .anna/
+
+# Host-generated at `anna-app apps push` (maps bundled handles → minted tool_ids).
+bundle/anna-tool-ids.js

@@ -3,14 +3,14 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tool-dev-slidecraft-ai"
+name = "slidecraft-deck-builder"
 version = "0.1.0"
-description = "Executa for the slidecraft-ai Anna App"
+description = "SlideCraft Deck Builder — Anna Executa that builds editable PowerPoint decks"
 requires-python = ">=3.10"
 dependencies = ["python-pptx>=0.6.23,<2"]
 
 [project.scripts]
-"tool-dev-slidecraft-ai" = "slidecraft_ai_plugin:main"
+"slidecraft-deck-builder" = "slidecraft_ai_plugin:main"
 
 [tool.setuptools]
 py-modules = ["slidecraft_ai_plugin", "deck_builder"]

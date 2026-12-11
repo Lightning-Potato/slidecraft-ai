@@ -2,7 +2,7 @@
   "schema": 4,
   "required_executas": [
     {
-      "tool_id": "tool-dev-slidecraft-ai"
+      "tool_id": "required:bundled:slidecraft"
     }
   ],
   "tags": ["slidecraft-ai"],
@@ -15,9 +15,9 @@
     "views": [
       {
         "name": "main",
-        "title": "slidecraft-ai",
+        "title": "SlideCraft AI",
         "default": true,
-        "default_size": { "w": 480, "h": 360 },
+        "default_size": { "w": 700, "h": 760 },
         "min_size": { "w": 320, "h": 240 }
       }
     ],

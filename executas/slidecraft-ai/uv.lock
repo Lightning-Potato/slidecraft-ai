@@ -361,7 +361,7 @@ wheels = [
 ]
 
 [[package]]
-name = "tool-dev-slidecraft-ai"
+name = "slidecraft-deck-builder"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

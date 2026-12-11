@@ -1,6 +1,13 @@
 {
-  "name": "slidecraft-ai",
-  "tagline": "TODO",
-  "description": "TODO",
-  "category": "productivity"
+  "slug": "slidecraft-ai",
+  "name": "SlideCraft AI",
+  "version": "0.1.0",
+  "category": "productivity",
+  "tagline": "Turn a topic into an editable PowerPoint deck — three visual styles, in English or Chinese.",
+  "description": "SlideCraft AI turns a topic and a target audience into a complete, editable PowerPoint presentation.\n\nDescribe what you need and SlideCraft AI drafts a structured slide outline that you can edit slide by slide before exporting. When you are ready, it builds a real .pptx file using your choice of three distinct visual design systems — Business Professional, Modern Technology, and Academic Research — each with its own cover, content, and conclusion layouts.\n\nFeatures:\n• AI-assisted outline generation from a topic and audience\n• Fully editable outline: titles, key points, and speaker notes\n• Three genuinely distinct visual design systems, not just color themes\n• Deterministic layout selection — no extra AI cost at export time\n• English and Chinese content support\n• Speaker notes on every slide\n• Downloads a standard, editable .pptx file (PowerPoint, Keynote, Google Slides)\n\nEvery exported element stays editable in PowerPoint, so you can fine-tune the deck after download.",
+  "bundled_executas": {
+    "slidecraft": {
+      "path": "executas/slidecraft-ai"
+    }
+  }
 }
