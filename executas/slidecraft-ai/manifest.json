@@ -1,0 +1,36 @@
+{
+  "display_name": "SlideCraft Deck Builder",
+  "version": "0.1.1",
+  "description": "Builds editable PowerPoint (.pptx) decks from a structured outline. Deterministic layout selection — no external AI calls.",
+  "tools": [
+    {
+      "name": "ping",
+      "description": "Smoke-test method.",
+      "parameters": []
+    },
+    {
+      "name": "build_deck",
+      "description": "Build a PowerPoint (.pptx) deck from a presentation outline. Returns the file name, MIME type, and base64-encoded bytes.",
+      "parameters": [
+        {
+          "name": "outline",
+          "type": "object",
+          "description": "The validated outline: {presentation_title, target_audience, slides: [{title, key_points, speaker_notes}]}.",
+          "required": true
+        },
+        {
+          "name": "template",
+          "type": "string",
+          "description": "One of: business_minimal, technology, academic.",
+          "required": false
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "English or Chinese (controls the conclusion slide).",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

@@ -27,10 +27,11 @@ slidecraft-ai/
 └── executas/
     └── slidecraft-ai/           # bundled stdio Executa (Python, JSON-RPC 2.0)
         ├── executa.json         #   production metadata + uv distribution
+        ├── manifest.json        #   protocol manifest (describe response → manifest_cache)
         ├── pyproject.toml       #   package + console-script entry point
-        ├── slidecraft_ai_plugin.py  #  describe/health/invoke stdio loop
+        ├── slidecraft_ai_plugin.py  #  initialize/describe/health/invoke stdio loop
         ├── deck_builder.py      #   deterministic PPTX builder (three design systems)
-        └── tests/               #   unit tests for validation + rendering
+        └── tests/               #   unit tests for validation, rendering, protocol
 ```
 
 ### Request flow

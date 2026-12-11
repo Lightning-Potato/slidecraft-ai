@@ -1,8 +1,9 @@
 """Stdio plugin for the slidecraft-ai Anna App.
 
 Exposes the app's Executa tools over the newline-delimited JSON-RPC 2.0
-protocol (``describe`` / ``health`` / ``invoke``). Deck generation lives in
-``deck_builder`` so it can be unit-tested independently of the stdio loop.
+protocol (``initialize`` / ``describe`` / ``health`` / ``invoke``). Deck
+generation lives in ``deck_builder`` so it can be unit-tested independently
+of the stdio loop.
 """
 
 import json
@@ -10,18 +11,23 @@ import sys
 
 from deck_builder import OutlineError, build_deck_response, validate_outline
 
+# The describe manifest follows the current Executa protocol: a top-level
+# ``display_name`` (the plugin no longer self-declares a ``name`` — its
+# identity is the server-assigned tool_id), a required ``description``, and
+# ``tools[].parameters`` as a list of parameter descriptors (not a JSON
+# Schema object).
 MANIFEST = {
-    "name": "tool-dev-slidecraft-ai",
-    "version": "0.1.0",
+    "display_name": "SlideCraft Deck Builder",
+    "version": "0.1.1",
+    "description": (
+        "Builds editable PowerPoint (.pptx) decks from a structured outline. "
+        "Deterministic layout selection — no external AI calls."
+    ),
     "tools": [
         {
             "name": "ping",
             "description": "Smoke-test method.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": False,
-            },
+            "parameters": [],
         },
         {
             "name": "build_deck",
@@ -29,28 +35,30 @@ MANIFEST = {
                 "Build a PowerPoint (.pptx) deck from a presentation outline. "
                 "Returns the file name, MIME type, and base64-encoded bytes."
             ),
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "outline": {
-                        "type": "object",
-                        "description": (
-                            "The validated outline: {presentation_title, "
-                            "target_audience, slides: [{title, key_points, "
-                            "speaker_notes}]}."
-                        ),
-                    },
-                    "template": {
-                        "type": "string",
-                        "description": "One of: business_minimal, technology, academic.",
-                    },
-                    "language": {
-                        "type": "string",
-                        "description": "English or Chinese (controls the conclusion slide).",
-                    },
+            "parameters": [
+                {
+                    "name": "outline",
+                    "type": "object",
+                    "description": (
+                        "The validated outline: {presentation_title, "
+                        "target_audience, slides: [{title, key_points, "
+                        "speaker_notes}]}."
+                    ),
+                    "required": True,
                 },
-                "required": ["outline"],
-            },
+                {
+                    "name": "template",
+                    "type": "string",
+                    "description": "One of: business_minimal, technology, academic.",
+                    "required": False,
+                },
+                {
+                    "name": "language",
+                    "type": "string",
+                    "description": "English or Chinese (controls the conclusion slide).",
+                    "required": False,
+                },
+            ],
         },
     ],
 }
@@ -82,33 +90,56 @@ def invoke(method: str, args: dict) -> dict:
     return {"success": False, "error": f"unknown method: {method}"}
 
 
+def handle_request(req: dict) -> dict:
+    """Dispatch one parsed JSON-RPC request to its response envelope."""
+    rid = req.get("id")
+    try:
+        method = req.get("method")
+        if method == "initialize":
+            # v2 handshake. The plugin needs no reverse-RPC capability, so
+            # `capabilities` is an empty map (nothing to negotiate).
+            result = {
+                "protocolVersion": "2.0",
+                "server_info": {
+                    "name": MANIFEST["display_name"],
+                    "version": MANIFEST["version"],
+                },
+                "capabilities": {},
+            }
+        elif method == "describe":
+            result = MANIFEST
+        elif method == "health":
+            result = {"status": "ready"}
+        elif method == "invoke":
+            params = req.get("params")
+            if not isinstance(params, dict):
+                raise ValueError("invoke `params` must be an object")
+            result = invoke(params.get("tool") or "", params.get("arguments") or {})
+        else:
+            raise ValueError(f"unknown rpc: {method}")
+        return {"jsonrpc": "2.0", "id": rid, "result": result}
+    except Exception as e:  # noqa: BLE001
+        return {
+            "jsonrpc": "2.0",
+            "id": rid,
+            "error": {"code": -32601, "message": str(e)},
+        }
+
+
 def main() -> None:
     for line in sys.stdin:
         line = line.strip()
         if not line:
             continue
-        req = json.loads(line)
         try:
-            if req.get("method") == "describe":
-                result = MANIFEST
-            elif req.get("method") == "health":
-                result = {"status": "ready"}
-            elif req.get("method") == "invoke":
-                result = invoke(req["params"]["tool"], req["params"].get("arguments", {}))
-            else:
-                raise ValueError(f"unknown rpc: {req.get('method')}")
-            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": req.get("id"), "result": result}) + "\n")
-        except Exception as e:  # noqa: BLE001
-            sys.stdout.write(
-                json.dumps(
-                    {
-                        "jsonrpc": "2.0",
-                        "id": req.get("id"),
-                        "error": {"code": -32601, "message": str(e)},
-                    }
-                )
-                + "\n"
-            )
+            req = json.loads(line)
+        except json.JSONDecodeError as e:
+            # A non-JSON line has no id to answer, so log and keep serving —
+            # same behaviour as the official Node/Go scaffolds.
+            sys.stderr.write(f"bad json: {e}\n")
+            sys.stderr.flush()
+            continue
+        sys.stdout.write(json.dumps(handle_request(req)) + "\n")
         sys.stdout.flush()
 
 
